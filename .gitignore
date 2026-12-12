@@ -17,3 +17,4 @@ credentials
 .DS_Store
 .vscode/
 .idea/
+out.json

@@ -1,0 +1,126 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: SE 4458 - Serverless University Course Registration System
+
+Parameters:
+  DBInstanceClass:
+    Type: String
+    Default: db.t4g.micro
+    Description: RDS instance size (db.t4g.micro is covered by the AWS Free Tier)
+  DBAllowedCidr:
+    Type: String
+    Default: 0.0.0.0/0
+    Description: >-
+      IP range allowed to reach PostgreSQL. Lambda functions run outside a VPC and
+      have changing IP addresses, so the default is open; access is still protected
+      by the Secrets Manager password and SSL.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    Timeout: 30
+    MemorySize: 256
+    Layers:
+      - !Ref CommonLayer
+    Environment:
+      Variables:
+        DB_HOST: !GetAtt Database.Endpoint.Address
+        DB_PORT: !GetAtt Database.Endpoint.Port
+        DB_NAME: registration
+        DB_SECRET_ARN: !GetAtt Database.MasterUserSecret.SecretArn
+
+Resources:
+  # -------------------------------------------------------------------
+  # S3: incoming registration files (incoming/) and generated reports (reports/)
+  # -------------------------------------------------------------------
+  RegistrationBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub se4458-registration-${AWS::AccountId}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      # Send every S3 event to EventBridge; the EventBridge rule (next step)
+      # filters only incoming/*.json uploads.
+      NotificationConfiguration:
+        EventBridgeConfiguration:
+          EventBridgeEnabled: true
+
+  # -------------------------------------------------------------------
+  # RDS for PostgreSQL
+  # -------------------------------------------------------------------
+  DatabaseSecurityGroup:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: PostgreSQL access for the course registration Lambdas
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 5432
+          ToPort: 5432
+          CidrIp: !Ref DBAllowedCidr
+
+  Database:
+    Type: AWS::RDS::DBInstance
+    DeletionPolicy: Delete
+    UpdateReplacePolicy: Delete
+    Properties:
+      Engine: postgres
+      EngineVersion: '17'
+      DBInstanceClass: !Ref DBInstanceClass
+      AllocatedStorage: 20
+      StorageType: gp2
+      StorageEncrypted: true
+      DBName: registration
+      MasterUsername: dbadmin
+      # RDS generates the password and stores it in Secrets Manager.
+      ManageMasterUserPassword: true
+      PubliclyAccessible: true
+      VPCSecurityGroups:
+        - !GetAtt DatabaseSecurityGroup.GroupId
+      MultiAZ: false
+      BackupRetentionPeriod: 1
+      DeleteAutomatedBackups: true
+      DeletionProtection: false
+
+  # -------------------------------------------------------------------
+  # Shared code: pg8000 driver + db_utils.py (used by every function)
+  # -------------------------------------------------------------------
+  CommonLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: se4458-common
+      ContentUri: src/layers/common/
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
+    Metadata:
+      BuildMethod: python3.12
+      BuildArchitecture: arm64
+
+  # -------------------------------------------------------------------
+  # DbInit: creates the schema and loads sample data (invoked manually)
+  # -------------------------------------------------------------------
+  DbInitFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-db-init
+      Description: Creates the database schema and loads fictional sample data
+      CodeUri: db/
+      Handler: init_handler.lambda_handler
+      Timeout: 120
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+Outputs:
+  BucketName:
+    Description: Upload registration files to s3://<bucket>/incoming/
+    Value: !Ref RegistrationBucket
+  DatabaseEndpoint:
+    Value: !GetAtt Database.Endpoint.Address
+  DatabaseSecretArn:
+    Value: !GetAtt Database.MasterUserSecret.SecretArn
+  DbInitFunctionName:
+    Value: !Ref DbInitFunction
