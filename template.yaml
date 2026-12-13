@@ -166,6 +166,21 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # LoadRegistration: reads the uploaded file from S3, validates and saves it
+  # -------------------------------------------------------------------
+  LoadRegistrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-load-registration
+      CodeUri: src/functions/load_registration/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+        - S3ReadPolicy:
+            BucketName: !Ref RegistrationBucket
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
