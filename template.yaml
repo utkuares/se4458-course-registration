@@ -140,6 +140,19 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # EvaluateCourse: checks ONE requested course (runs inside the Map state)
+  # -------------------------------------------------------------------
+  EvaluateCourseFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-evaluate-course
+      CodeUri: src/functions/evaluate_course/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
