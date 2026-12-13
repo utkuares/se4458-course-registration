@@ -153,6 +153,19 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # ApplyCrossCourseRules: timetable conflicts + credit limit (after the Map state)
+  # -------------------------------------------------------------------
+  ApplyCrossCourseRulesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-apply-cross-course-rules
+      CodeUri: src/functions/apply_cross_course_rules/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
