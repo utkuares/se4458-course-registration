@@ -114,6 +114,19 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # CheckEligibility: is the student allowed to register?
+  # -------------------------------------------------------------------
+  CheckEligibilityFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-check-eligibility
+      CodeUri: src/functions/check_eligibility/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
