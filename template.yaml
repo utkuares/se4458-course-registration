@@ -181,6 +181,16 @@ Resources:
         - S3ReadPolicy:
             BucketName: !Ref RegistrationBucket
 
+  CommitEnrollmentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-commit-enrollment
+      CodeUri: src/functions/commit_enrollment/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
