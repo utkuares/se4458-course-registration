@@ -1,4 +1,4 @@
-AWSTemplateFormatVersion: '2010-09-09'
+AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: SE 4458 - Serverless University Course Registration System
 
@@ -68,7 +68,7 @@ Resources:
     UpdateReplacePolicy: Delete
     Properties:
       Engine: postgres
-      EngineVersion: '17'
+      EngineVersion: "17"
       DBInstanceClass: !Ref DBInstanceClass
       AllocatedStorage: 20
       StorageType: gp2
@@ -122,6 +122,19 @@ Resources:
     Properties:
       FunctionName: se4458-check-eligibility
       CodeUri: src/functions/check_eligibility/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+  # -------------------------------------------------------------------
+  # CheckTuition: does the student have outstanding tuition payments?
+  # -------------------------------------------------------------------
+  CheckTuitionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-check-tuition
+      CodeUri: src/functions/check_tuition/
       Handler: app.lambda_handler
       Policies:
         - AWSSecretsManagerGetSecretValuePolicy:
