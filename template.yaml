@@ -191,6 +191,45 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # RejectRegistration: whole request rejected by student-level checks
+  # -------------------------------------------------------------------
+  RejectRegistrationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-reject-registration
+      CodeUri: src/functions/reject_registration/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+  # -------------------------------------------------------------------
+  # SendNotification: simulated student notification (DB + CloudWatch Logs)
+  # -------------------------------------------------------------------
+  SendNotificationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-send-notification
+      CodeUri: src/functions/send_notification/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+  # -------------------------------------------------------------------
+  # HandleFailure: records permanent failures and notification failures
+  # -------------------------------------------------------------------
+  HandleFailureFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-handle-failure
+      CodeUri: src/functions/handle_failure/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
