@@ -1,0 +1,20 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:6e19a94f-05ed-6709-50eb-696637d33281_f9a1f57f-d3b0-9689-d1cb-80ea567e3385",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1000",
+    "studentId": "STU-101",
+    "semester": "FALL-2026",
+    "courses": [],
+    "valid": false,
+    "duplicate": false,
+    "rejectionReason": "semester must look like 2026-FALL; courses must be a non-empty list",
+    "sourceKey": "incoming/t00-invalid-request-1797327429.json",
+    "simulateFailure": null,
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:4ad10657-f36d-ffaf-8e5b-e9003f9319d8_343eb4d4-b385-2131-c2e1-673cd820228e",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1007",
+    "studentId": "STU-108",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "01"
+      },
+      {
+        "courseId": "SE4470",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t07-timetable-conflict-1797327481.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "courseEvaluations": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "MON",
+            "start": "09:00",
+            "end": "11:50",
+            "label": "SE4458-01"
+          }
+        ]
+      },
+      {
+        "courseId": "SE4470",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "MON",
+            "start": "10:00",
+            "end": "12:50",
+            "label": "SE4470-01"
+          }
+        ]
+      }
+    ],
+    "crossCourse": {
+      "decisions": [
+        {
+          "courseId": "SE4458",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "MON",
+              "start": "09:00",
+              "end": "11:50",
+              "label": "SE4458-01"
+            }
+          ],
+          "decision": "APPROVED",
+          "reason": null
+        },
+        {
+          "courseId": "SE4470",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "MON",
+              "start": "10:00",
+              "end": "12:50",
+              "label": "SE4470-01"
+            }
+          ],
+          "decision": "REJECTED",
+          "reason": "Timetable conflict with SE4458-01"
+        }
+      ]
+    },
+    "result": {
+      "status": "PARTIALLY_APPROVED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

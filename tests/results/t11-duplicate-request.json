@@ -1,0 +1,31 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:07cd53a2-c101-13bd-a5b5-d85c180c9570_185955f4-6e33-eec3-8e39-2ebba816d153",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1001",
+    "studentId": "STU-101",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "01"
+      },
+      {
+        "courseId": "SE3355",
+        "sectionId": "02"
+      },
+      {
+        "courseId": "SE4402",
+        "sectionId": "01"
+      }
+    ],
+    "valid": false,
+    "duplicate": true,
+    "rejectionReason": "Duplicate registration request",
+    "sourceKey": "incoming/t11-duplicate-request-1797327498.json",
+    "simulateFailure": null,
+    "existingStatus": "APPROVED"
+  }
+}

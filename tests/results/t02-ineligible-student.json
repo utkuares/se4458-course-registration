@@ -1,0 +1,40 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:2beb5f8f-3884-0849-40ef-dfea9f070d65_7533f45b-3337-6536-bcd5-4bb6792f0bc3",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1002",
+    "studentId": "STU-102",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t02-ineligible-student-1797327437.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": false,
+        "reason": "Student is not eligible (status: INACTIVE)"
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "result": {
+      "status": "REJECTED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

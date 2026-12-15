@@ -1,0 +1,80 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:8216cb54-186b-4f26-e14f-318f753e965a_3b650feb-173f-ce17-3529-de9132119dde",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1014",
+    "studentId": "STU-108",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4402",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t14-notification-failure-1797327514.json",
+    "simulateFailure": {
+      "stage": "SendNotification",
+      "type": "PERMANENT"
+    },
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "courseEvaluations": [
+      {
+        "courseId": "SE4402",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "THU",
+            "start": "13:00",
+            "end": "15:50",
+            "label": "SE4402-01"
+          }
+        ]
+      }
+    ],
+    "crossCourse": {
+      "decisions": [
+        {
+          "courseId": "SE4402",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "THU",
+              "start": "13:00",
+              "end": "15:50",
+              "label": "SE4402-01"
+            }
+          ],
+          "decision": "APPROVED",
+          "reason": null
+        }
+      ]
+    },
+    "result": {
+      "status": "APPROVED"
+    },
+    "error": {
+      "Error": "PermanentError",
+      "Cause": "{\"errorMessage\":\"Simulated permanent failure in SendNotification\",\"errorType\":\"PermanentError\",\"requestId\":\"ed57302e-e49d-4715-9384-5d3dd24f0ab2\",\"stackTrace\":[\"  File \\\"/var/task/app.py\\\", line 33, in lambda_handler\\n    maybe_simulate_failure(event, \\\"SendNotification\\\")\\n\",\"  File \\\"/opt/python/errors.py\\\", line 35, in maybe_simulate_failure\\n    raise PermanentError(f\\\"Simulated permanent failure in {stage}\\\")\\n\"]}"
+    }
+  }
+}

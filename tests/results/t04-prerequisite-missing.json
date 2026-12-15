@@ -1,0 +1,96 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:307d8776-3e89-1bf6-efa8-37bb80f8a7c9_01242000-d93f-a2b3-a061-5e01f019687f",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1004",
+    "studentId": "STU-104",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "02"
+      },
+      {
+        "courseId": "SE3355",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t04-prerequisite-missing-1797327454.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "courseEvaluations": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "02",
+        "eligible": false,
+        "reason": "Prerequisite not satisfied: SE3306",
+        "credits": 3,
+        "meetings": []
+      },
+      {
+        "courseId": "SE3355",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "WED",
+            "start": "13:00",
+            "end": "15:50",
+            "label": "SE3355-01"
+          }
+        ]
+      }
+    ],
+    "crossCourse": {
+      "decisions": [
+        {
+          "courseId": "SE4458",
+          "sectionId": "02",
+          "credits": 3,
+          "meetings": [],
+          "decision": "REJECTED",
+          "reason": "Prerequisite not satisfied: SE3306"
+        },
+        {
+          "courseId": "SE3355",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "WED",
+              "start": "13:00",
+              "end": "15:50",
+              "label": "SE3355-01"
+            }
+          ],
+          "decision": "APPROVED",
+          "reason": null
+        }
+      ]
+    },
+    "result": {
+      "status": "PARTIALLY_APPROVED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

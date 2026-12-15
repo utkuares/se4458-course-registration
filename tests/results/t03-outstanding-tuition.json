@@ -1,0 +1,40 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:558d0f4c-240f-132a-10e3-e8c5d84f769d_376d72b6-fdf4-48c3-3412-e059b0173405",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1003",
+    "studentId": "STU-103",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "02"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t03-outstanding-tuition-1797327445.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": false,
+        "reason": "Outstanding tuition payment (1500.00 TRY)"
+      }
+    ],
+    "result": {
+      "status": "REJECTED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

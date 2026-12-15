@@ -1,0 +1,144 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:a158b24e-3262-e084-08b9-d8dff0f998cc_3043c555-0908-7000-3b12-585fdc63a83a",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1008",
+    "studentId": "STU-105",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "02"
+      },
+      {
+        "courseId": "SE3355",
+        "sectionId": "01"
+      },
+      {
+        "courseId": "SE4402",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t08-credit-limit-1797327489.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "courseEvaluations": [
+      {
+        "courseId": "SE4458",
+        "sectionId": "02",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "TUE",
+            "start": "09:00",
+            "end": "11:50",
+            "label": "SE4458-02"
+          }
+        ]
+      },
+      {
+        "courseId": "SE3355",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "WED",
+            "start": "13:00",
+            "end": "15:50",
+            "label": "SE3355-01"
+          }
+        ]
+      },
+      {
+        "courseId": "SE4402",
+        "sectionId": "01",
+        "eligible": true,
+        "reason": null,
+        "credits": 3,
+        "meetings": [
+          {
+            "day": "THU",
+            "start": "13:00",
+            "end": "15:50",
+            "label": "SE4402-01"
+          }
+        ]
+      }
+    ],
+    "crossCourse": {
+      "decisions": [
+        {
+          "courseId": "SE4458",
+          "sectionId": "02",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "TUE",
+              "start": "09:00",
+              "end": "11:50",
+              "label": "SE4458-02"
+            }
+          ],
+          "decision": "APPROVED",
+          "reason": null
+        },
+        {
+          "courseId": "SE3355",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "WED",
+              "start": "13:00",
+              "end": "15:50",
+              "label": "SE3355-01"
+            }
+          ],
+          "decision": "APPROVED",
+          "reason": null
+        },
+        {
+          "courseId": "SE4402",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [
+            {
+              "day": "THU",
+              "start": "13:00",
+              "end": "15:50",
+              "label": "SE4402-01"
+            }
+          ],
+          "decision": "REJECTED",
+          "reason": "Credit limit exceeded (6 + 3 > 7)"
+        }
+      ]
+    },
+    "result": {
+      "status": "PARTIALLY_APPROVED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}

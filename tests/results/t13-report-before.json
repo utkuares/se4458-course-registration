@@ -1,0 +1,91 @@
+{
+  "reportType": "COURSE_REGISTRATION_SUMMARY",
+  "semester": "2026-FALL",
+  "reportingPeriod": "Cumulative: all registration requests of the semester up to generatedAt",
+  "generatedAt": "2026-12-15T09:36:30+00:00",
+  "executionId": "arn:aws:states:eu-central-1:512976115991:execution:se4458-reporting-workflow:63ce7cb4-ce27-45e9-a72f-7f2f0d671f4f",
+  "registrations": {
+    "totalProcessed": 3,
+    "approved": 2,
+    "partiallyApproved": 0,
+    "rejected": 0,
+    "failed": 1,
+    "inProgress": 0,
+    "notificationFailures": 0
+  },
+  "sections": [
+    {
+      "section": "SE3355-01",
+      "courseId": "SE3355",
+      "courseName": "Web Development Frameworks",
+      "sectionId": "01",
+      "enrolledStudents": 0,
+      "capacity": 35,
+      "remainingCapacity": 35,
+      "occupancyPercent": 0.0
+    },
+    {
+      "section": "SE3355-02",
+      "courseId": "SE3355",
+      "courseName": "Web Development Frameworks",
+      "sectionId": "02",
+      "enrolledStudents": 1,
+      "capacity": 35,
+      "remainingCapacity": 34,
+      "occupancyPercent": 2.9
+    },
+    {
+      "section": "SE4402-01",
+      "courseId": "SE4402",
+      "courseName": "Software Testing",
+      "sectionId": "01",
+      "enrolledStudents": 1,
+      "capacity": 30,
+      "remainingCapacity": 29,
+      "occupancyPercent": 3.3
+    },
+    {
+      "section": "SE4458-01",
+      "courseId": "SE4458",
+      "courseName": "Software for Large Scale Systems",
+      "sectionId": "01",
+      "enrolledStudents": 1,
+      "capacity": 40,
+      "remainingCapacity": 39,
+      "occupancyPercent": 2.5
+    },
+    {
+      "section": "SE4458-02",
+      "courseId": "SE4458",
+      "courseName": "Software for Large Scale Systems",
+      "sectionId": "02",
+      "enrolledStudents": 0,
+      "capacity": 40,
+      "remainingCapacity": 40,
+      "occupancyPercent": 0.0
+    },
+    {
+      "section": "SE4460-01",
+      "courseId": "SE4460",
+      "courseName": "Cloud Native Applications",
+      "sectionId": "01",
+      "enrolledStudents": 1,
+      "capacity": 1,
+      "remainingCapacity": 0,
+      "occupancyPercent": 100.0
+    },
+    {
+      "section": "SE4470-01",
+      "courseId": "SE4470",
+      "courseName": "Machine Learning Fundamentals",
+      "sectionId": "01",
+      "enrolledStudents": 1,
+      "capacity": 30,
+      "remainingCapacity": 29,
+      "occupancyPercent": 3.3
+    }
+  ],
+  "fullSections": [
+    "SE4460-01"
+  ]
+}

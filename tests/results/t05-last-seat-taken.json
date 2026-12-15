@@ -1,0 +1,62 @@
+{
+  "executionArn": "arn:aws:states:eu-central-1:512976115991:execution:se4458-registration-workflow:2d71d5ac-b1fc-d028-848f-bcc5cf4ebe4c_b42125e6-4fe9-7cf4-8c95-804a257c0fc5",
+  "status": "SUCCEEDED",
+  "error": null,
+  "cause": null,
+  "output": {
+    "registrationId": "REG-1005",
+    "studentId": "STU-107",
+    "semester": "2026-FALL",
+    "courses": [
+      {
+        "courseId": "SE4460",
+        "sectionId": "01"
+      }
+    ],
+    "valid": true,
+    "duplicate": false,
+    "rejectionReason": null,
+    "sourceKey": "incoming/t05-last-seat-taken-1797327465.json",
+    "simulateFailure": null,
+    "studentChecks": [
+      {
+        "check": "ELIGIBILITY",
+        "passed": true,
+        "reason": null
+      },
+      {
+        "check": "TUITION",
+        "passed": true,
+        "reason": null
+      }
+    ],
+    "courseEvaluations": [
+      {
+        "courseId": "SE4460",
+        "sectionId": "01",
+        "eligible": false,
+        "reason": "Section is full (1/1)",
+        "credits": 3,
+        "meetings": []
+      }
+    ],
+    "crossCourse": {
+      "decisions": [
+        {
+          "courseId": "SE4460",
+          "sectionId": "01",
+          "credits": 3,
+          "meetings": [],
+          "decision": "REJECTED",
+          "reason": "Section is full (1/1)"
+        }
+      ]
+    },
+    "result": {
+      "status": "REJECTED"
+    },
+    "notification": {
+      "notificationStatus": "SENT"
+    }
+  }
+}
