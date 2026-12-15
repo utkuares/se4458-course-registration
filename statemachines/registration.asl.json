@@ -1,0 +1,248 @@
+{
+  "Comment": "SE 4458 - Course registration workflow",
+  "StartAt": "LoadRegistration",
+  "States": {
+    "LoadRegistration": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${LoadRegistrationFunctionArn}",
+        "Payload": {
+          "bucket.$": "$.detail.bucket.name",
+          "key.$": "$.detail.object.key",
+          "executionArn.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "Next": "LoadFailed" }
+      ],
+      "Next": "IsRequestAcceptable"
+    },
+
+    "LoadFailed": {
+      "Type": "Fail",
+      "Error": "RegistrationLoadFailed",
+      "Cause": "Could not read or store the registration file"
+    },
+
+    "IsRequestAcceptable": {
+      "Type": "Choice",
+      "Choices": [
+        { "Variable": "$.duplicate", "BooleanEquals": true, "Next": "DuplicateIgnored" },
+        { "Variable": "$.valid", "BooleanEquals": false, "Next": "NotifyStudent" }
+      ],
+      "Default": "StudentChecks"
+    },
+
+    "DuplicateIgnored": {
+      "Type": "Succeed"
+    },
+
+    "StudentChecks": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "CheckEligibility",
+          "States": {
+            "CheckEligibility": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CheckEligibilityFunctionArn}",
+                "Payload": { "studentId.$": "$.studentId" }
+              },
+              "OutputPath": "$.Payload",
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "CheckTuition",
+          "States": {
+            "CheckTuition": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CheckTuitionFunctionArn}",
+                "Payload": { "studentId.$": "$.studentId" }
+              },
+              "OutputPath": "$.Payload",
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.studentChecks",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleRegistrationFailure" }
+      ],
+      "Next": "IsStudentEligible"
+    },
+
+    "IsStudentEligible": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "And": [
+            { "Variable": "$.studentChecks[0].passed", "BooleanEquals": true },
+            { "Variable": "$.studentChecks[1].passed", "BooleanEquals": true }
+          ],
+          "Next": "EvaluateCourses"
+        }
+      ],
+      "Default": "RejectRegistration"
+    },
+
+    "RejectRegistration": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${RejectRegistrationFunctionArn}",
+        "Payload": {
+          "registrationId.$": "$.registrationId",
+          "studentChecks.$": "$.studentChecks"
+        }
+      },
+      "ResultSelector": { "status.$": "$.Payload.status" },
+      "ResultPath": "$.result",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleRegistrationFailure" }
+      ],
+      "Next": "NotifyStudent"
+    },
+
+    "EvaluateCourses": {
+      "Type": "Map",
+      "ItemsPath": "$.courses",
+      "ItemSelector": {
+        "studentId.$": "$.studentId",
+        "semester.$": "$.semester",
+        "course.$": "$$.Map.Item.Value"
+      },
+      "ItemProcessor": {
+        "ProcessorConfig": { "Mode": "INLINE" },
+        "StartAt": "EvaluateCourse",
+        "States": {
+          "EvaluateCourse": {
+            "Type": "Task",
+            "Resource": "arn:aws:states:::lambda:invoke",
+            "Parameters": {
+              "FunctionName": "${EvaluateCourseFunctionArn}",
+              "Payload.$": "$"
+            },
+            "OutputPath": "$.Payload",
+            "End": true
+          }
+        }
+      },
+      "ResultPath": "$.courseEvaluations",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleRegistrationFailure" }
+      ],
+      "Next": "ApplyCrossCourseRules"
+    },
+
+    "ApplyCrossCourseRules": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${ApplyCrossCourseRulesFunctionArn}",
+        "Payload": {
+          "studentId.$": "$.studentId",
+          "semester.$": "$.semester",
+          "courseEvaluations.$": "$.courseEvaluations"
+        }
+      },
+      "ResultSelector": { "decisions.$": "$.Payload.decisions" },
+      "ResultPath": "$.crossCourse",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleRegistrationFailure" }
+      ],
+      "Next": "CommitEnrollment"
+    },
+
+    "CommitEnrollment": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${CommitEnrollmentFunctionArn}",
+        "Payload": {
+          "registrationId.$": "$.registrationId",
+          "studentId.$": "$.studentId",
+          "semester.$": "$.semester",
+          "crossCourse.$": "$.crossCourse"
+        }
+      },
+      "ResultSelector": { "status.$": "$.Payload.status" },
+      "ResultPath": "$.result",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleRegistrationFailure" }
+      ],
+      "Next": "NotifyStudent"
+    },
+
+    "NotifyStudent": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${SendNotificationFunctionArn}",
+        "Payload": { "registrationId.$": "$.registrationId" }
+      },
+      "ResultSelector": { "notificationStatus.$": "$.Payload.notificationStatus" },
+      "ResultPath": "$.notification",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "HandleNotificationFailure" }
+      ],
+      "Next": "RegistrationCompleted"
+    },
+
+    "HandleNotificationFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${HandleFailureFunctionArn}",
+        "Payload": {
+          "registrationId.$": "$.registrationId",
+          "failedStage": "NOTIFICATION",
+          "error.$": "$.error"
+        }
+      },
+      "ResultPath": null,
+      "Next": "RegistrationCompleted"
+    },
+
+    "HandleRegistrationFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${HandleFailureFunctionArn}",
+        "Payload": {
+          "registrationId.$": "$.registrationId",
+          "failedStage": "REGISTRATION",
+          "error.$": "$.error"
+        }
+      },
+      "ResultPath": null,
+      "Next": "RegistrationFailed"
+    },
+
+    "RegistrationCompleted": {
+      "Type": "Succeed"
+    },
+
+    "RegistrationFailed": {
+      "Type": "Fail",
+      "Error": "RegistrationProcessingFailed",
+      "Cause": "A step failed; the request was marked FAILED in the database"
+    }
+  }
+}

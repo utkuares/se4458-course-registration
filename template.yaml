@@ -230,6 +230,48 @@ Resources:
         - AWSSecretsManagerGetSecretValuePolicy:
             SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
 
+  # -------------------------------------------------------------------
+  # Registration workflow (Step Functions) + EventBridge trigger on S3 uploads
+  # -------------------------------------------------------------------
+  RegistrationStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: se4458-registration-workflow
+      Type: STANDARD
+      DefinitionUri: statemachines/registration.asl.json
+      DefinitionSubstitutions:
+        LoadRegistrationFunctionArn: !GetAtt LoadRegistrationFunction.Arn
+        CheckEligibilityFunctionArn: !GetAtt CheckEligibilityFunction.Arn
+        CheckTuitionFunctionArn: !GetAtt CheckTuitionFunction.Arn
+        EvaluateCourseFunctionArn: !GetAtt EvaluateCourseFunction.Arn
+        ApplyCrossCourseRulesFunctionArn: !GetAtt ApplyCrossCourseRulesFunction.Arn
+        CommitEnrollmentFunctionArn: !GetAtt CommitEnrollmentFunction.Arn
+        RejectRegistrationFunctionArn: !GetAtt RejectRegistrationFunction.Arn
+        SendNotificationFunctionArn: !GetAtt SendNotificationFunction.Arn
+        HandleFailureFunctionArn: !GetAtt HandleFailureFunction.Arn
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref LoadRegistrationFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref CheckEligibilityFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref CheckTuitionFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref EvaluateCourseFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref ApplyCrossCourseRulesFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref CommitEnrollmentFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref RejectRegistrationFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref SendNotificationFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref HandleFailureFunction }
+      Events:
+        RegistrationFileUploaded:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: ["aws.s3"]
+              detail-type: ["Object Created"]
+              detail:
+                bucket:
+                  name: [!Ref RegistrationBucket]
+                object:
+                  key: [{ "wildcard": "incoming/*.json" }]
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
@@ -240,3 +282,5 @@ Outputs:
     Value: !GetAtt Database.MasterUserSecret.SecretArn
   DbInitFunctionName:
     Value: !Ref DbInitFunction
+  RegistrationStateMachineArn:
+    Value: !Ref RegistrationStateMachine
