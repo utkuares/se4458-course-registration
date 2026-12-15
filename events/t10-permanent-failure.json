@@ -4,5 +4,6 @@
   "semester": "2026-FALL",
   "courses": [
     {"courseId": "SE3355", "sectionId": "01"}
-  ]
+  ],
+  "simulateFailure": {"stage": "EvaluateCourse", "type": "PERMANENT"}
 }

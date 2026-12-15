@@ -1,0 +1,5 @@
+{
+    "status": "FAILED",
+    "error": "RegistrationProcessingFailed",
+    "cause": "A step failed; the request was marked FAILED in the database"
+}
