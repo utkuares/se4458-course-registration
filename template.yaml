@@ -14,6 +14,17 @@ Parameters:
       IP range allowed to reach PostgreSQL. Lambda functions run outside a VPC and
       have changing IP addresses, so the default is open; access is still protected
       by the Secrets Manager password and SSL.
+  ReportSemester:
+    Type: String
+    Default: 2026-FALL
+    Description: Semester summarised by the scheduled reporting workflow
+  ReportScheduleState:
+    Type: String
+    Default: DISABLED
+    AllowedValues: [ENABLED, DISABLED]
+    Description: >-
+      Keep DISABLED except during the demo. Every run costs Step Functions state
+      transitions; deploy with ReportScheduleState=ENABLED to turn it on.
 
 Globals:
   Function:
@@ -272,6 +283,69 @@ Resources:
                 object:
                   key: [{ "wildcard": "incoming/*.json" }]
 
+  # -------------------------------------------------------------------
+  # Reporting workflow: Lambdas
+  # -------------------------------------------------------------------
+  CollectRegistrationStatsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-collect-registration-stats
+      CodeUri: src/functions/collect_registration_stats/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+  CollectSectionOccupancyFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-collect-section-occupancy
+      CodeUri: src/functions/collect_section_occupancy/
+      Handler: app.lambda_handler
+      Policies:
+        - AWSSecretsManagerGetSecretValuePolicy:
+            SecretArn: !GetAtt Database.MasterUserSecret.SecretArn
+
+  StoreReportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: se4458-store-report
+      CodeUri: src/functions/store_report/
+      Handler: app.lambda_handler
+      Environment:
+        Variables:
+          REPORT_BUCKET: !Ref RegistrationBucket
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref RegistrationBucket
+
+  # -------------------------------------------------------------------
+  # Reporting workflow (Step Functions) + EventBridge Scheduler trigger
+  # -------------------------------------------------------------------
+  ReportingStateMachine:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: se4458-reporting-workflow
+      Type: STANDARD
+      DefinitionUri: statemachines/reporting.asl.json
+      DefinitionSubstitutions:
+        CollectRegistrationStatsFunctionArn: !GetAtt CollectRegistrationStatsFunction.Arn
+        CollectSectionOccupancyFunctionArn: !GetAtt CollectSectionOccupancyFunction.Arn
+        StoreReportFunctionArn: !GetAtt StoreReportFunction.Arn
+      Policies:
+        - LambdaInvokePolicy: { FunctionName: !Ref CollectRegistrationStatsFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref CollectSectionOccupancyFunction }
+        - LambdaInvokePolicy: { FunctionName: !Ref StoreReportFunction }
+      Events:
+        ReportSchedule:
+          Type: ScheduleV2
+          Properties:
+            Name: se4458-report-schedule
+            Description: Generates the course registration summary report every 5 minutes (demo setting)
+            ScheduleExpression: rate(5 minutes)
+            State: !Ref ReportScheduleState
+            Input: !Sub '{"semester": "${ReportSemester}"}'
+
 Outputs:
   BucketName:
     Description: Upload registration files to s3://<bucket>/incoming/
@@ -284,3 +358,5 @@ Outputs:
     Value: !Ref DbInitFunction
   RegistrationStateMachineArn:
     Value: !Ref RegistrationStateMachine
+  ReportingStateMachineArn:
+    Value: !Ref ReportingStateMachine

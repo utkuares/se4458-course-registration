@@ -1,0 +1,99 @@
+{
+  "Comment": "SE 4458 - Scheduled course registration summary report",
+  "StartAt": "CollectReportData",
+  "States": {
+    "CollectReportData": {
+      "Type": "Parallel",
+      "Branches": [
+        {
+          "StartAt": "CollectRegistrationStats",
+          "States": {
+            "CollectRegistrationStats": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CollectRegistrationStatsFunctionArn}",
+                "Payload": { "semester.$": "$.semester" }
+              },
+              "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        },
+        {
+          "StartAt": "CollectSectionOccupancy",
+          "States": {
+            "CollectSectionOccupancy": {
+              "Type": "Task",
+              "Resource": "arn:aws:states:::lambda:invoke",
+              "Parameters": {
+                "FunctionName": "${CollectSectionOccupancyFunctionArn}",
+                "Payload": { "semester.$": "$.semester" }
+              },
+              "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
+              "End": true
+            }
+          }
+        }
+      ],
+      "ResultPath": "$.data",
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "ReportFailed" }
+      ],
+      "Next": "StoreReport"
+    },
+
+    "StoreReport": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::lambda:invoke",
+      "Parameters": {
+        "FunctionName": "${StoreReportFunctionArn}",
+        "Payload": {
+          "semester.$": "$.semester",
+          "registrationStats.$": "$.data[0]",
+          "sectionOccupancy.$": "$.data[1]",
+          "executionId.$": "$$.Execution.Id"
+        }
+      },
+      "OutputPath": "$.Payload",
+      "Retry": [
+        {
+          "ErrorEquals": ["Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        { "ErrorEquals": ["States.ALL"], "ResultPath": "$.error", "Next": "ReportFailed" }
+      ],
+      "Next": "ReportGenerated"
+    },
+
+    "ReportGenerated": {
+      "Type": "Succeed"
+    },
+
+    "ReportFailed": {
+      "Type": "Fail",
+      "Error": "ReportGenerationFailed",
+      "Cause": "Collecting report data or storing the report in S3 failed"
+    }
+  }
+}
