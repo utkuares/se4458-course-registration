@@ -11,6 +11,7 @@ UNIQUE(registration_id) makes a retried send harmless.
 import json
 
 from db_utils import get_connection
+from errors import maybe_simulate_failure
 from registration_store import stored_result
 
 
@@ -29,6 +30,7 @@ def build_message(result):
 
 
 def lambda_handler(event, context):
+    maybe_simulate_failure(event, "SendNotification")
     registration_id = event["registrationId"]
     result = stored_result(registration_id)
     if result is None:

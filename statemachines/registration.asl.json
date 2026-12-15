@@ -73,9 +73,21 @@
               "Resource": "arn:aws:states:::lambda:invoke",
               "Parameters": {
                 "FunctionName": "${CheckTuitionFunctionArn}",
-                "Payload": { "studentId.$": "$.studentId" }
+                "Payload": {
+                  "studentId.$": "$.studentId",
+                  "simulateFailure.$": "$.simulateFailure",
+                  "attempt.$": "$$.State.RetryCount"
+                }
               },
               "OutputPath": "$.Payload",
+              "Retry": [
+                {
+                  "ErrorEquals": ["TransientError", "Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+                  "IntervalSeconds": 2,
+                  "MaxAttempts": 3,
+                  "BackoffRate": 2
+                }
+              ],
               "End": true
             }
           }
@@ -126,7 +138,8 @@
       "ItemSelector": {
         "studentId.$": "$.studentId",
         "semester.$": "$.semester",
-        "course.$": "$$.Map.Item.Value"
+        "course.$": "$$.Map.Item.Value",
+        "simulateFailure.$": "$.simulateFailure"
       },
       "ItemProcessor": {
         "ProcessorConfig": { "Mode": "INLINE" },
@@ -137,9 +150,23 @@
             "Resource": "arn:aws:states:::lambda:invoke",
             "Parameters": {
               "FunctionName": "${EvaluateCourseFunctionArn}",
-              "Payload.$": "$"
+              "Payload": {
+                "studentId.$": "$.studentId",
+                "semester.$": "$.semester",
+                "course.$": "$.course",
+                "simulateFailure.$": "$.simulateFailure",
+                "attempt.$": "$$.State.RetryCount"
+              }
             },
             "OutputPath": "$.Payload",
+            "Retry": [
+              {
+                "ErrorEquals": ["TransientError", "Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+                "IntervalSeconds": 2,
+                "MaxAttempts": 3,
+                "BackoffRate": 2
+              }
+            ],
             "End": true
           }
         }
@@ -195,8 +222,20 @@
       "Resource": "arn:aws:states:::lambda:invoke",
       "Parameters": {
         "FunctionName": "${SendNotificationFunctionArn}",
-        "Payload": { "registrationId.$": "$.registrationId" }
+        "Payload": {
+          "registrationId.$": "$.registrationId",
+          "simulateFailure.$": "$.simulateFailure",
+          "attempt.$": "$$.State.RetryCount"
+        }
       },
+        "Retry": [
+          {
+            "ErrorEquals": ["TransientError", "Lambda.ServiceException", "Lambda.TooManyRequestsException", "Lambda.SdkClientException"],
+            "IntervalSeconds": 2,
+            "MaxAttempts": 3,
+            "BackoffRate": 2
+          }
+        ],
       "ResultSelector": { "notificationStatus.$": "$.Payload.notificationStatus" },
       "ResultPath": "$.notification",
       "Catch": [

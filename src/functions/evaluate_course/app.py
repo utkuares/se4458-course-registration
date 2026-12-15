@@ -1,4 +1,5 @@
 from db_utils import query
+from errors import maybe_simulate_failure
 
 def result(course, eligible, reason=None, credits=0, meetings=None):
     return {
@@ -12,6 +13,7 @@ def result(course, eligible, reason=None, credits=0, meetings=None):
 
 
 def lambda_handler(event, context):
+    maybe_simulate_failure(event, "EvaluateCourse")
     student_id = event["studentId"]
     semester = event["semester"]
     course = event["course"]

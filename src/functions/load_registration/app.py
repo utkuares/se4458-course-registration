@@ -79,6 +79,7 @@ def lambda_handler(event, context):
         "duplicate": False,
         "rejectionReason": "; ".join(errors) or None,
         "sourceKey": key,
+        "simulateFailure": request.get("simulateFailure") if isinstance(request.get("simulateFailure"), dict) else None,
     }
 
     conn = get_connection()

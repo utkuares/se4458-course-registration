@@ -1,7 +1,9 @@
 from db_utils import query
+from errors import maybe_simulate_failure
 
 
 def lambda_handler(event, context):
+    maybe_simulate_failure(event, "CheckTuition")
     student_id = event["studentId"]
 
     rows = query(
