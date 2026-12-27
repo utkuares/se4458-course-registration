@@ -11,6 +11,14 @@ report of registrations and course occupancy to S3.
 
 All student, course and financial data in this repository is **fictional test data**.
 
+**Demo video:** https://www.youtube.com/watch?v=nImGs787IiM
+
+> **Cost summary** (details in [section 9](#9-cost-analysis)): the serverless parts – Step Functions, Lambda,
+> EventBridge, S3 – stay inside the AWS always-free limits at assignment scale. The only real cost is the
+> RDS database (about **$0.65 per day**), paid from the AWS Free plan credits. Estimated total for the whole
+> assignment period: **about $10**, all covered by credits. At a real university scale (50,000 requests per
+> registration period) the workflow would cost about **$22 per period** in Step Functions plus a larger database.
+
 ---
 
 ## Contents
@@ -510,6 +518,21 @@ prices (USD, `eu-central-1` / us-east-1 where identical) at the time of writing.
 **Result:** the serverless parts (Step Functions, Lambda, EventBridge, S3) stayed inside the always-free limits.
 The only real cost is the **database** (and its public IP), about **$0.6 per day**, which is covered by the AWS
 Free plan credits of the account; the account is on the Free plan, so it cannot be charged beyond the credits.
+
+**Actual usage during the assignment (estimate, 13–27 December 2026, about 15 days):**
+
+| Item | Calculation | Estimated cost |
+|---|---|---|
+| RDS `db.t4g.micro` instance | 15 days × 24 h × ~$0.019 | ~$6.80 |
+| RDS storage (20 GB gp2) | ~$2.70 per month × 0.5 | ~$1.35 |
+| Public IPv4 address of the database | 15 days × 24 h × $0.005 | ~$1.80 |
+| Secrets Manager (1 secret) | $0.40 per month × 0.5 | ~$0.20 |
+| Step Functions | ~60 registration executions + reports. The report schedule was once left enabled for about 4.5 days (~1,300 runs × ~6 transitions ≈ 7,800 transitions), which used up the 4,000 free transitions | ~$0.10 |
+| Lambda, EventBridge, Scheduler, S3, CloudWatch | inside the always-free limits | $0 |
+| **Total** | | **~$10, covered by Free plan credits** |
+
+The real figure can be checked in the AWS console under *Billing and Cost Management → Bills*. The lesson from the
+schedule that stayed enabled is reflected below: it is disabled by default and turned on only for the demo.
 
 **Things that would create cost and how we avoided them:**
 - **Scheduler every 5 minutes:** 288 reports/day × ~6 transitions ≈ 1,700 transitions/day, so the 4,000 free
